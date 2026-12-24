@@ -31,16 +31,22 @@ class Publisher:
         brokers = os.getenv("KAFKA_BOOTSTRAP_SERVERS")
         self.producer = None
         if brokers:
-            self.producer = Producer(
-                {
-                    "bootstrap.servers": brokers,
-                    "security.protocol": os.getenv(
-                        "KAFKA_SECURITY_PROTOCOL", "PLAINTEXT"
-                    ),
-                    "enable.idempotence": True,
-                    "message.timeout.ms": 5000,
-                }
-            )
+            protocol = os.getenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT")
+            config = {
+                "bootstrap.servers": brokers,
+                "security.protocol": protocol,
+                "enable.idempotence": True,
+                "message.timeout.ms": 5000,
+            }
+            if protocol == "SASL_SSL":
+                config.update(
+                    {
+                        "sasl.mechanism": "SCRAM-SHA-512",
+                        "sasl.username": os.environ["KAFKA_USERNAME"],
+                        "sasl.password": os.environ["KAFKA_PASSWORD"],
+                    }
+                )
+            self.producer = Producer(config)
 
     def send(self, payment: Payment) -> str:
         if self.producer is None:

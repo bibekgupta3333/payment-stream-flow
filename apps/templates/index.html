@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paymnet Stream Flow · Operator console</title>
+  <link rel="stylesheet" href="/static/console.css">
+</head>
+<body>
+  <header>
+    <h1><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#143d37"/>
+      <path d="M5 20h7l4-12 4 20 4-12h7" stroke="#d0f982" stroke-width="3" fill="none"/>
+    </svg>Paymnet Stream Flow</h1>
+    <span class="label">{{ mode }}</span>
+    <a href="/?outcome={{ outcome }}">↻ Refresh</a>
+  </header>
+  <main>
+    <section class="gold" aria-labelledby="gold">
+      <div class="line">
+        <h2 id="gold">Gold publication</h2>
+        {% if grafana %}<a href="{{ grafana }}">Open in Grafana ↗</a>{% endif %}
+      </div>
+      <p>Event time to gold commit · Latest eligible batch</p>
+      <div class="line">
+        <div class="reading">{{ gold.latency or '—' }} <small>p95</small></div>
+        <strong class="{{ 'pass' if gold.status == 'Within target' else 'warn' }}">{{ gold.status }}</strong>
+      </div>
+      <progress max="100" value="{{ gold.percent }}" aria-hidden="true"></progress>
+      <div class="line scale"><span>0m</span><span>Target under 60m</span></div>
+      {% if gold.committed %}
+        <div class="line details">
+          <span>{{ gold.size }} changed active {{ 'row' if gold.size == 1 else 'rows' }}</span>
+          <span>Committed {{ gold.committed }}</span>
+        </div>
+      {% endif %}
+    </section>
+    <section class="receipts" aria-labelledby="receipts">
+      <div class="line">
+        <h2 id="receipts">Producer receipts</h2>
+        <form action="/console/demo?outcome={{ outcome }}" method="post">
+          <button type="submit">＋ Send demo payment</button>
+        </form>
+      </div>
+      <p>Latest 30 submissions to this API instance · Newest first</p>
+      {% if failed %}
+        <p class="failure" role="alert">Delivery unconfirmed. Check the log before retrying.</p>
+      {% elif ack %}
+        <p class="success" role="status">{{ 'Kafka acknowledged' if ack.delivery == 'kafka' else 'Recorded locally' }} · {{ ack.payment.id }}</p>
+      {% endif %}
+      <div class="line controls">
+        <nav aria-label="Filter producer receipts">
+          {% for option in ['ALL', 'SETTLED', 'DECLINED'] %}
+            <a href="/?outcome={{ option }}"{% if outcome == option %} aria-current="page"{% endif %}>{{ option.title() }}</a>
+          {% endfor %}
+        </nav>
+        <span class="label">{{ items|length }} shown</span>
+      </div>
+      {% if items %}
+        <table aria-label="Producer receipts">
+          <thead><tr><th>Event time · UTC</th><th>Payment ID</th><th>Change</th><th>Outcome</th><th>USD</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+              {% set payment = item.payment %}
+              <tr>
+                <td>{{ payment.eventTime.strftime('%Y-%m-%d %H:%M:%S') }}<span class="mobile"> UTC</span></td>
+                <td>{{ payment.id }}</td>
+                <td>{{ payment.op }}</td>
+                <td><span class="{{ payment.status }}">{{ payment.status.title() }}</span></td>
+                <td><span class="mobile">USD </span>{{ '{:,}.{:02}'.format(payment.amountCents // 100, payment.amountCents % 100) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% elif outcome != 'ALL' %}
+        <div class="empty">No matching receipts. <a href="/">Show all</a></div>
+      {% else %}
+        <div class="empty">No receipts yet. Send a demo payment to start the log.</div>
+      {% endif %}
+    </section>
+  </main>
+  <footer>Producer receipts confirm submission only. Verify gold publication separately.</footer>
+</body>
+</html>
