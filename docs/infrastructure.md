@@ -25,6 +25,31 @@ Use TLS with MSK client authentication and topic-level authorization. Restrict n
 
 ## Deploy and verify
 
+```mermaid
+flowchart LR
+    TF[Terraform] -.->|Provisions| IAM[IAM roles]
+    TF -.-> GL[Glue catalog]
+    TF -.-> S3[S3 lake and checkpoints]
+    subgraph EKS[EKS]
+        API[FastAPI]
+        AF[Airflow 3] -->|Batch jobs| Y[YuniKorn queues]
+        ST[Streaming job] --> Y
+        Y --> D[On-demand drivers]
+        D --> EX[Spot executors]
+        KP[Karpenter] -.->|Provides capacity| EX
+        TR[Trino]
+        SA[Service accounts]
+    end
+    SA -.->|IRSA| IAM
+    API -->|TLS| K[Private MSK]
+    K --> EX
+    D --> GL
+    EX --> S3
+    TR --> GL
+    TR --> S3
+    AF -->|Poll| GL
+```
+
 1. Deploy FastAPI behind a private service. Publish a synthetic update keyed by payment ID.
 2. Start a single PySpark stream per checkpoint. Place drivers on on-demand nodes and executors on a capped Karpenter Spot pool. Reserve capacity for the YuniKorn streaming queue and cap the batch queue. Replace one executor and confirm checkpoint recovery without duplicate payments.
 3. Deploy Airflow 3 on EKS. Detect a changed Glue silver metadata pointer, emit a silver asset update and run quality checks before publishing gold. Schedule compaction, expiry and orphan inspection independently. Require review before orphan deletion.

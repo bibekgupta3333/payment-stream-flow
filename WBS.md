@@ -2,6 +2,28 @@
 
 One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. Phases 2 and 3 remain unstarted. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
+## Delivery sequence
+
+The chart uses illustrative project days starting at 001. Durations show the order of work and are not delivery commitments. Each phase ends with a PR review.
+
+```mermaid
+gantt
+    title Three-phase delivery by project day
+    dateFormat YYYY-MM-DD
+    axisFormat %j
+    tickInterval 1day
+    section Design
+    Contracts and review  :done, design, 2026-01-01, 1d
+    section Local
+    Python and Kafka      :feed, after design, 2d
+    Spark and recovery    :lake, after feed, 2d
+    Local demo review     :demo, after lake, 1d
+    section EKS
+    Platform and Trino    :infra, after demo, 2d
+    Airflow and metrics   :ops, after infra, 2d
+    Recovery and review   :review, after ops, 1d
+```
+
 ## Phase 1 · Design and review
 
 **PR 1 · docs/python-plan**

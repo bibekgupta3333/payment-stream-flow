@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation update
+
+- Added nine Mermaid diagrams covering architecture, runtime behavior, lake tables, operations, recovery and the delivery sequence.
+
 ## Phase 1 · Documentation
 
 - Planned a Python payment lakehouse and selected a synthetic Hugging Face replay source.

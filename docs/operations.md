@@ -2,6 +2,23 @@
 
 ## Asset publication
 
+```mermaid
+flowchart TD
+    Poll[Detector every two minutes] --> New{Unpublished silver snapshot?}
+    New -->|No| Skip[Skip outlet task]
+    New -->|Yes| Asset[Emit silver asset]
+    Asset --> Run[Start one gold run and pin latest input]
+    Run --> DQ{Quality checks pass?}
+    DQ -->|No| Alert[Hold publication and alert]
+    DQ -->|Yes| Merge{Gold changes?}
+    Merge -->|No| Cursor[Advance publication cursor]
+    Merge -->|Yes| Commit[Commit gold with source snapshot ID]
+    Commit --> Push[Push publication metrics]
+    Push -->|Success| Cursor
+    Push -->|Failure| Retry[Recover metrics from committed snapshot]
+    Retry --> Push
+```
+
 Use [Airflow 3 asset scheduling](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html). The proposed detector checks Glue every two minutes. Gold has only the silver asset as its schedule.
 
 1. Resolve the current silver Iceberg snapshot from Glue and its metadata file. Compare its identity with the last published silver snapshot in a durable Airflow Variable. Snapshot IDs are opaque. Never sort them numerically.
@@ -23,6 +40,16 @@ Use one maintenance pool slot. Run in UTC. These are starting policies for synth
 Retry write conflicts against refreshed metadata. Do not roll back a table automatically after a concurrent commit. Pause maintenance if the detector is behind or recovery is in progress.
 
 ## Prometheus and Grafana
+
+```mermaid
+flowchart TD
+    A[Replay event time] --> P[Gold publisher]
+    B[Snapshot commit time] --> P
+    P -->|p95 and sample size| G[Pushgateway]
+    G -->|Scrape every 15 s| M[Prometheus]
+    M --> D[Grafana]
+    M --> F[FastAPI summary]
+```
 
 **Target** — During active replay, the latest eligible gold publication should have p95 latency under 3,600 seconds. This is a per-publication objective for the demo. Preserve the sequence of observations for the final report.
 
