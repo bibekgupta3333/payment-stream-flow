@@ -2,23 +2,24 @@
 
 Target Python 3.11 across local development, PySpark drivers and executors. Verify support in the selected Airflow 3 and Spark 4 images before locking dependencies. Keep Airflow and Spark environments separate. Use the JVM supplied with the tested Spark distribution.
 
-## Scaffold plan
+## Monorepo plan
 
 Start with one synthetic change. Accept it locally before adding a broker. Reuse the same JSON for Spark and the same table names for SQL. Keep one file per job and introduce subpackages only when several files share a responsibility.
 
 ```text
-src/payment_stream_flow/
-    payment.py    Payment model and Kafka publisher
-    api.py        FastAPI endpoints and recent receipts
-    replay.py     Map a synthetic dataset row to a payment
-    stream.py     Read Kafka and write bronze and silver
-    gold.py       Check silver and publish gold
+apps/api.py       FastAPI endpoints and recent receipts
+shared/payment.py Payment model and Kafka publisher used by API and replay
+jobs/replay.py    Convert synthetic data to payment changes
+jobs/stream.py    Read Kafka and write bronze and silver
+jobs/gold.py      Check silver and publish gold
 dags/             Airflow scheduling example
 sql/              Trino verification query
 infra/            Example deployment and monitoring settings
 tests/            Small offline checks
 compose.yaml      Local Kafka
 ```
+
+Use one root pyproject.toml and uv.lock. Run commands from the repository root. Keep Airflow in its own runtime. Apps and jobs may import shared code. Shared code must never import apps or jobs.
 
 1. Run the HTTP example without credentials. Check that invalid input is rejected.
 2. Start Kafka and opt into broker delivery. Confirm a receipt means the broker acknowledged the event.

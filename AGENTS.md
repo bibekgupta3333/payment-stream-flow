@@ -2,7 +2,7 @@
 
 ## Scope and structure
 
-This repository contains the design and a Python scaffold. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) for new code. Keep future application packages under `src/payment_stream_flow/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
+This repository contains the design and a Python scaffold. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) for new code. Keep HTTP endpoints under `apps/`, data processing under `jobs/`, reusable contracts under `shared/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
 
 ## Development and verification
 
