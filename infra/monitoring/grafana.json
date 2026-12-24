@@ -1,0 +1,17 @@
+{
+  "title": "Payment freshness",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Gold p95 · latest publication",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 16, "h": 8},
+      "targets": [
+        {"refId": "A", "expr": "payment_gold_freshness_seconds", "legendFormat": "p95"},
+        {"refId": "B", "expr": "vector(3600)", "legendFormat": "1 hour target"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}
+    }
+  ]
+}

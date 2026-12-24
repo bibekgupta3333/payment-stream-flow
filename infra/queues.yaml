@@ -1,0 +1,19 @@
+# Merge with the YuniKorn policy. Preserve existing placement rules and queues.
+partitions:
+  - name: default
+    placementrules:
+      - name: provided
+        create: false
+    queues:
+      - name: root
+        queues:
+          - name: streaming
+            resources:
+              guaranteed:
+                vcore: "3"
+                memory: 6Gi
+          - name: batch
+            resources:
+              max:
+                vcore: "6"
+                memory: 12Gi
