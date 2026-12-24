@@ -1,0 +1,12 @@
+groups:
+  - name: payments
+    rules:
+      - alert: GoldFreshnessMissed
+        expr: payment_gold_freshness_seconds >= 3600
+      - alert: PaymentScrapeMissing
+        expr: up{job="payment-publisher"} == 0
+        for: 1m
+      - alert: PaymentPublicationStale
+        expr: time() - payment_gold_commit_timestamp_seconds > 600 and on() (time() - payment_last_ingest_seconds < 600)
+      - alert: PaymentJobFailed
+        expr: payment_job_success == 0

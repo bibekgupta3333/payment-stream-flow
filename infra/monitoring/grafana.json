@@ -6,12 +6,186 @@
       "id": 1,
       "title": "Gold p95 · latest publication",
       "type": "timeseries",
-      "gridPos": {"x": 0, "y": 0, "w": 16, "h": 8},
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
       "targets": [
-        {"refId": "A", "expr": "payment_gold_freshness_seconds", "legendFormat": "p95"},
-        {"refId": "B", "expr": "vector(3600)", "legendFormat": "1 hour target"}
+        {
+          "refId": "A",
+          "expr": "payment_gold_freshness_seconds",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "B",
+          "expr": "vector(3600)",
+          "legendFormat": "1 hour target"
+        }
       ],
-      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Published rows",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_gold_sample_size",
+          "legendFormat": "Published rows",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Last eligible commit",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_gold_commit_timestamp_seconds * 1000",
+          "legendFormat": "Last eligible commit",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Last metric push",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "push_time_seconds{job=\"payment_gold\"} * 1000",
+          "legendFormat": "Last metric push",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Rejected in last batch",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_rejected_rows",
+          "legendFormat": "Rejected in last batch",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Kafka records behind",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 13,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_kafka_lag_records",
+          "legendFormat": "Kafka records behind",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Last job result · 1 passed",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_job_success",
+          "legendFormat": "{{action}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
     }
-  ]
+  ],
+  "uid": "payment-freshness",
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  }
 }

@@ -6,3 +6,6 @@ scrape_configs:
     honor_labels: true
     static_configs:
       - targets: ["pushgateway:9091"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
