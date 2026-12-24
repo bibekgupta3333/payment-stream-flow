@@ -1,15 +1,15 @@
 # System behavior
 
-## Current scaffold
+## Local API
 
-[apps/api.py](../apps/api.py) returns JSON. GET / lists receipts, POST /demo generates a payment and POST /payments accepts a full change. Use /docs for the interactive form. Local mode records receipts without a broker. Kafka mode waits for acknowledgement. The HTML page and monitoring behavior below are planned.
+[apps/api.py](../apps/api.py) serves HTML to browsers and JSON to API clients. GET / lists receipts, POST /demo generates a payment and POST /payments accepts a full change. Use /docs for the interactive form. Local mode records receipts without a broker. Kafka mode waits for acknowledgement. The console reads Prometheus when configured.
 
 ## Operator requests
 
 | Request | Behavior | Failure handling |
 | --- | --- | --- |
 | GET / | Render the last 30 acknowledged demo changes, newest first, and the latest gold metric. Accept an optional status filter. | Render each section independently. A monitoring timeout must leave the receipts usable. |
-| POST /demo | Generate a payment ID and UTC timestamp, publish the full image and redirect to its receipt after Kafka acknowledges it. | Reject invalid forms. On a broker timeout show an uncertain result and retain the original image for retry. |
+| POST /console/demo | Generate a payment ID and UTC timestamp, publish the full image and redirect to its receipt after Kafka acknowledges it. | Reject invalid forms. On a broker timeout show an uncertain result and ask the operator to check before retrying. |
 | GET /health | Report process liveness without querying the lake. | Keep broker readiness separate so a broker outage does not cause restart loops. |
 
 Keep the demo internal with one web replica. Use same-origin form protection and limit submissions. Receipt history is process-local and resets on restart. CLI replay publishes directly through the same Python producer service. Its events are visible through lake queries, outside the web receipt history.

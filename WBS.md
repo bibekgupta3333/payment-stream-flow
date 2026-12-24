@@ -1,6 +1,6 @@
 # Work breakdown structure
 
-One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. Phase 2 starts with a small scaffold. Cloud examples are for review only. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
+One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Cloud examples are for review only. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
 ## Delivery sequence
 
@@ -39,12 +39,12 @@ gantt
 
 **Branch · feature/local-payments** depends on the phase 1 contracts. No AWS credentials required.
 
-Start with the [monorepo guide](docs/engineering.md). The scaffold is in place. The complete phase remains open.
+Start with the [monorepo guide](docs/engineering.md). The [desktop](docs/screenshots/console-1280.png) and [mobile](docs/screenshots/console-390.png) captures show local preview mode.
 
 - [x] Verify the FastAPI preview, map 100 pinned synthetic rows and send demo changes to Docker Kafka.
 - [x] Run Spark against Kafka twice using the same checkpoint. Both gold summaries contained two settled payments totaling 28,856 cents.
 - [x] Test duplicate ingestion, correction, invalid input, deletion and stale replay in a temporary Iceberg warehouse.
-- [ ] Add the operator page, same-time conflict reporting and a reproducible interrupted-write drill. Verify the full phase against the table below.
+- [x] Add the operator page, same-time conflict reporting and a reproducible interrupted-write drill. Verify the full phase against the table below.
 
 | ID | Planned commit | Acceptance evidence |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Start with the [monorepo guide](docs/engineering.md). The scaffold is in place. 
 | 2.4 | Publish typed gold with quality gates | A failed check leaves the prior snapshot readable. Duplicate, decline, delete and stale replay yield expected totals. |
 | 2.5 | Document a repeatable local demo | A clean checkout completes one replay and restart with persistent checkpoints. Attach the commands, test results and snapshot counts. |
 
-**Exit check** — Run the [recovery drill](docs/kafka.md) twice. Compare business results, record exact dependency versions and verify no credentials or downloaded dataset entered Git.
+**Exit check** — The [recovery drill](docs/kafka.md) passed twice in independent Spark warehouses. Compare business results, record exact dependency versions and verify no credentials or downloaded dataset entered Git.
 
 ## Phase 3 · EKS control plane
 

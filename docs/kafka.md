@@ -2,7 +2,7 @@
 
 Use one Kafka topic named `payments` locally and on Amazon MSK. A Python producer will simulate change data capture from synthetic payments. Start with a single local partition. Keep the MSK endpoint and TLS configuration outside the event payload.
 
-For the [local stream](../jobs/stream.py), use one partition and strictly increasing UTC timestamps per ID. For equal timestamps the current example takes the greatest offset within a batch and keeps the existing version across batches. Conflict reporting in the design below remains pending.
+The [stream](../jobs/stream.py) requires strictly increasing UTC timestamps per ID. For equal timestamps, the stored version wins. Within one batch the first valid image in partition and offset order wins. Conflicting records carry `same-time conflict` in bronze. Use one local partition and keep each ID on a stable partition.
 
 ## Message contract
 

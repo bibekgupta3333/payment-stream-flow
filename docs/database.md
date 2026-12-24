@@ -50,7 +50,7 @@ Keys describe logical uniqueness enforced by the jobs. Relationships show lineag
 1. Apply the [Kafka contract](kafka.md). MERGE bronze by source coordinates and silver by ID. These are separate atomic commits. Reprocessing the same batch must repair a missed silver commit.
 2. Have Airflow 3 react to a silver asset update. Pin the silver snapshot for both quality checks and publication. Serialize gold writers and skip superseded snapshots.
 3. Check unique IDs, complete images, allowed values and valid event times. Fail before changing gold if any check fails. Record the offending snapshot and retry transient catalog failures with bounded backoff.
-4. MERGE active versions and remove deleted IDs in one gold commit. Record the source snapshot only after success. Measure freshness from event time to actual gold snapshot commit time for changed active rows.
+4. Atomically replace the small gold table with active versions. Preserve publication times for unchanged rows. Record the source snapshot only after success. Measure freshness from event time to actual gold snapshot commit time for changed active rows.
 
 ## Trino acceptance
 

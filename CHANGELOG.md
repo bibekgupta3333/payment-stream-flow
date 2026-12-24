@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 2 · Local delivery
+
+- Added the accessible receipt console, repeatable replay manifests and broker authentication.
+- Verified interrupted writes, late changes, conflict reporting and publication retry without duplicated settlements.
+
 ## Phase 2 · Monorepo scaffold
 
 - Added the FastAPI preview, shared payment model, pinned dataset reader and Docker Kafka broker.

@@ -12,7 +12,7 @@ uv run pytest -q
 uv run uvicorn apps.api:app
 ```
 
-Open [the API page](http://127.0.0.1:8000/docs) and try `POST /demo`, then `GET /`. The demo generates a settled USD payment for 14,428 cents. A local receipt stays in memory. The API retains 30 receipts and clears them on restart. Use synthetic inputs only.
+Open [the operator console](http://127.0.0.1:8000/) to send and filter payments. See the [desktop](docs/screenshots/console-1280.png) and [mobile](docs/screenshots/console-390.png) views. For JSON, open [the API page](http://127.0.0.1:8000/docs) and try `POST /demo`, then `GET /`. The demo generates a settled USD payment for 14,428 cents. A local receipt stays in memory. The API retains 30 receipts and clears them on restart. Use synthetic inputs only.
 
 ## Send it through Kafka and Spark
 
@@ -36,7 +36,7 @@ Expect `delivery` to be `kafka` and the gold summary to include the settlement. 
 
 ## More examples
 
-- Preview 100 [Hugging Face payments](docs/dataset.md) with `uv run --extra replay python -m jobs.replay`. Set the same broker variable on that command to send them. Each invocation creates new IDs.
+- Preview 100 [Hugging Face payments](docs/dataset.md) with `uv run --extra replay python -m jobs.replay`. Set the same broker variable on that command to send them. Use `--run example1` to persist the same 100 images under `.local/replays` for repeat runs. Omit it for fresh IDs.
 - For the optional Spark test, set `ICEBERG_JAR` to the absolute path of the Iceberg Spark 4.0 Scala 2.13 runtime JAR version 1.10.1 and run `uv run --extra lake pytest -q`. Without it the integration test skips.
 - [Airflow 3](dags/payments.py) demonstrates an asset schedule. Emit the silver asset manually in an isolated Airflow environment with the repository on PYTHONPATH, the lake dependencies and an absolute WAREHOUSE shared with Spark.
 - [SQL](sql/check_gold.sql) compares the same totals in Spark and Trino. Trino requires the shared catalog described in [infrastructure](docs/infrastructure.md).
