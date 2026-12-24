@@ -4,6 +4,41 @@ A PySpark 4 job will write three Iceberg format v3 tables under one S3 warehouse
 
 ## Table contracts
 
+```mermaid
+erDiagram
+    BRONZE }o..o| SILVER : "valid changes resolve by ID"
+    SILVER ||..o| GOLD : "latest active image"
+    BRONZE {
+        string topic PK
+        int partition PK
+        long offset PK
+        string key
+        string raw
+        variant payload
+        timestamp ingested_at
+        string validation_error
+    }
+    SILVER {
+        string id PK
+        long amount_cents
+        string currency
+        string status
+        timestamp event_time
+        string op
+    }
+    GOLD {
+        string id PK
+        long amount_cents
+        string currency
+        string status
+        timestamp event_time
+        long settlement_cents
+        timestamp published_at
+    }
+```
+
+Keys describe logical uniqueness enforced by the jobs. Relationships show lineage after publication catches up. Rejected changes have no silver image and deleted IDs have no gold row.
+
 | Table | Grain | Planned fields and behavior |
 | --- | --- | --- |
 | `bronze` | One Kafka record per topic, partition and offset | Keep the key, raw value, ingestion timestamp, parsed Spark `VARIANT` payload and any validation error. Preserve malformed records for diagnosis. |

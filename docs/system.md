@@ -12,6 +12,33 @@ Keep the demo internal with one web replica. Use same-origin form protection and
 
 ## Processing sequence
 
+```mermaid
+sequenceDiagram
+    actor User
+    participant API as FastAPI
+    participant K as Kafka
+    participant S as Spark
+    participant I as Iceberg
+    participant A as Airflow
+    User->>API: Send demo payment
+    API->>K: Publish keyed change
+    K-->>API: Broker ack
+    API-->>User: Show producer receipt
+    S->>K: Poll records
+    K-->>S: Microbatch
+    S->>I: Write both layers
+    I-->>S: Both committed
+    S->>S: Advance checkpoint
+    A->>I: Check Glue
+    A->>S: Run gold
+    alt Quality checks pass
+        S->>I: Merge gold and record source
+        S-->>A: Report success
+    else Quality checks fail
+        S-->>A: Report failure
+    end
+```
+
 1. The producer validates the [message contract](kafka.md) and sends the ID as the partition key. A receipt confirms broker acknowledgement only.
 2. Spark starts with a proposed 30-second microbatch interval. Parse JSON with a tolerant VARIANT parser, retain raw input and mark malformed envelopes. A failed validation must never clear a previous valid silver row.
 3. Persist bronze and reconcile silver as described in the [storage plan](database.md). Let Structured Streaming advance checkpoint progress only after both writes succeed.

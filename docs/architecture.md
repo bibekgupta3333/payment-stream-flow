@@ -4,20 +4,21 @@ The demo answers one question. After a correction or deletion, how soon can an a
 
 ## Data and control flow
 
-```text
-Hugging Face test split → Python replay ─┐
-Browser → FastAPI → demo generator ──────┴→ Kafka / MSK  payments
-                                                  ↓
-                                      PySpark 4 streaming on EKS
-                                      ├─ S3 stream checkpoint
-                                      ├─ Iceberg v3 bronze · raw and VARIANT
-                                      └─ Iceberg v3 silver · latest state
-                                                     ↓ Glue pointer change
-                               Airflow 3 detector → silver asset
-                                                     ↓
-                                     PySpark checks → gold commit → Trino
-                                                     ↓
-                              Pushgateway → Prometheus → Grafana / FastAPI
+```mermaid
+flowchart TD
+    HF[Hugging Face replay] --> K[Kafka / Amazon MSK]
+    API[FastAPI demo] --> K
+    K --> S[PySpark 4 stream on EKS]
+    S --> B[Bronze · raw and VARIANT]
+    S --> C[S3 checkpoint]
+    B -->|Valid changes| V[Silver · latest state]
+    V -.->|Glue snapshot change| A[Airflow 3 silver asset]
+    A -.->|Start job| P[PySpark quality checks]
+    V -->|Pinned snapshot| P
+    P -->|Pass| G[Gold · active payments]
+    G --> T[Trino queries]
+    G -.->|Commit timing| M[Prometheus via Pushgateway]
+    M --> D[Grafana and console]
 ```
 
 All three tables share one catalog and warehouse. Spark owns data changes. Airflow coordinates publication and maintenance. Trino reads committed snapshots. Spark checkpoints track processing progress independently of the table metadata.
