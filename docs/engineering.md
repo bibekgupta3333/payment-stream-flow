@@ -2,20 +2,28 @@
 
 Target Python 3.11 across local development, PySpark drivers and executors. Verify support in the selected Airflow 3 and Spark 4 images before locking dependencies. Keep Airflow and Spark environments separate. Use the JVM supplied with the tested Spark distribution.
 
-## Proposed organization
+## Scaffold plan
 
-| Path | Responsibility |
-| --- | --- |
-| src/payment_stream_flow/api/ | FastAPI controllers, request validation, forms and templates |
-| src/payment_stream_flow/domain/ | Immutable PaymentChange, status and operation types |
-| src/payment_stream_flow/services/ | ReplayService, ReceiptService and orchestration logic |
-| src/payment_stream_flow/adapters/ | Kafka producer, Hugging Face reader and Prometheus client |
-| src/payment_stream_flow/jobs/ | BronzeSilverStream, GoldPublisher and maintenance jobs |
-| dags/ | Thin Airflow definitions that submit packaged jobs |
-| tests/ | Unit, integration, recovery and browser checks with small synthetic fixtures |
-| infra/ | Future Docker, Terraform, Kubernetes and dashboard assets |
+Start with one synthetic change. Accept it locally before adding a broker. Reuse the same JSON for Spark and the same table names for SQL. Keep one file per job and introduce subpackages only when several files share a responsibility.
 
-Use the controller, service and repository boundaries familiar from Spring Boot in Python packages. Keep one Python application and no Java web service.
+```text
+src/payment_stream_flow/
+    payment.py    Payment model and Kafka publisher
+    api.py        FastAPI endpoints and recent receipts
+    replay.py     Map a synthetic dataset row to a payment
+    stream.py     Read Kafka and write bronze and silver
+    gold.py       Check silver and publish gold
+dags/             Airflow scheduling example
+sql/              Trino verification query
+infra/            Example deployment and monitoring settings
+tests/            Small offline checks
+compose.yaml      Local Kafka
+```
+
+1. Run the HTTP example without credentials. Check that invalid input is rejected.
+2. Start Kafka and opt into broker delivery. Confirm a receipt means the broker acknowledged the event.
+3. Run Spark with a local warehouse and a separate checkpoint. Test a correction and delete before wiring in scheduling.
+4. Read the EKS examples only after the local flow is clear. Real roles, cluster access, networking and cloud validation belong to phase 3.
 
 ## Coding style
 
@@ -30,4 +38,4 @@ Use four spaces, type annotations, PascalCase classes and snake_case functions. 
 - Run integration tests against disposable Kafka and a durable local Iceberg warehouse. Restart Spark between writes and reconcile all three layers.
 - Use a keyboard and narrow viewport to verify the console. Compare gold results across Spark and Trino before the EKS demonstration.
 
-These are planned checks. No dependency manifest, application or test commands are available in phase 1.
+The scaffold demonstrates boundaries. The WBS lists the evidence needed before each phase is complete.

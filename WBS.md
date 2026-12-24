@@ -1,6 +1,6 @@
 # Work breakdown structure
 
-One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. Phases 2 and 3 remain unstarted. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
+One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. Phase 2 starts with a small scaffold. Cloud examples are for review only. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
 ## Delivery sequence
 
@@ -37,7 +37,9 @@ gantt
 
 ## Phase 2 · Local vertical slice
 
-**PR 2 · feature/local-payments** depends on the phase 1 contracts. No AWS credentials required.
+**Branch · feature/local-payments** depends on the phase 1 contracts. No AWS credentials required.
+
+Start with the [file guide](docs/engineering.md). A working example for each boundary is the first milestone. Keep the acceptance checks below open until verified.
 
 | ID | Planned commit | Acceptance evidence |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ gantt
 
 ## Phase 3 · EKS control plane
 
-**PR 3 · feature/eks-control-plane** depends on phase 2. Before deployment, confirm the target sandbox, shared resources, cost limit and teardown owner. If unavailable, report cloud validation pending.
+**Branch · feature/eks-control-plane** depends on phase 2. Before deployment, confirm the target sandbox, shared resources, cost limit and teardown owner. If unavailable, report cloud validation pending.
 
 | ID | Planned commit | Acceptance evidence |
 | --- | --- | --- |

@@ -2,11 +2,11 @@
 
 ## Scope and structure
 
-This repository currently contains a plan. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) when implementation begins. Keep future application packages under `src/payment_stream_flow/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
+This repository contains the design and a Python scaffold. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) for new code. Keep future application packages under `src/payment_stream_flow/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
 
 ## Development and verification
 
-There is no application build in phase 1. Check relative Markdown links and run `git diff --cached --check` before committing. Compare event names, units, timestamps and deletion semantics across documents.
+Run the offline tests described in README.md. Check relative Markdown links and run `git diff --cached --check` before committing. Compare event names, units, timestamps and deletion semantics across documents.
 
 For future Python work, use four spaces, type annotations, PascalCase classes and snake_case methods. Prefer constructor injection for external clients and keep transformations deterministic. Plan for Ruff, mypy and pytest. Name tests `test_*.py` and cover late changes, retries, malformed values and failed publication before adding new features.
 
