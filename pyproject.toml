@@ -1,0 +1,20 @@
+[project]
+name = "payment-stream-flow"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "confluent-kafka>=2.8,<3",
+    "pydantic>=2.10,<3",
+]
+
+[project.optional-dependencies]
+lake = ["pyspark==4.0.1"]
+replay = ["pyarrow>=18", "huggingface-hub>=0.30"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.28,<1", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
