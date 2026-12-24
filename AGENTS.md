@@ -1,27 +1,17 @@
 # Repository Guidelines
 
-This repository is empty apart from this guide and Git metadata. The following conventions are starting points for the first contributions. Update this guide as the project adopts tools and workflows.
+## Scope and structure
 
-## Project Structure
+This repository currently contains a plan. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) when implementation begins. Keep future application packages under `src/payment_stream_flow/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
 
-When adding the first module, follow the chosen framework’s directory conventions. If the framework leaves the layout open, use `src/` for application code, `tests/` for automated tests, and `assets/` for static files. Create each directory when it has content. Keep sample inputs under `tests/fixtures/` and use synthetic payment data.
+## Development and verification
 
-## Local Development and Verification
+There is no application build in phase 1. Check relative Markdown links and run `git diff --cached --check` before committing. Compare event names, units, timestamps and deletion semantics across documents.
 
-No build, run, or test commands are configured yet. When introducing a toolchain, document the required runtime version and exact commands to install dependencies, start the application, build it, and run tests. Verify those steps from a clean checkout.
+For future Python work, use four spaces, type annotations, PascalCase classes and snake_case methods. Prefer constructor injection for external clients and keep transformations deterministic. Plan for Ruff, mypy and pytest. Name tests `test_*.py` and cover late changes, retries, malformed values and failed publication before adding new features.
 
-For now, run `git status --short` to review changed and untracked files. After staging changes, run `git diff --cached --check` to catch whitespace errors and `git diff --cached` to review the proposed commit.
+## Commits and review
 
-## Coding Style and Naming
+Use short imperative subjects. Check author and committer identities before publishing. Keep each phase in its own pull request with logical commits. Update CHANGELOG.md, MEMORY.md and WBS.md together. Describe scope, checks, open risks and relevant issues. Include screenshots for interface changes and redacted evidence for operational claims.
 
-Use the language’s standard formatter and its default indentation. Commit shared formatting and linting configuration alongside the first source files. Choose names that describe behavior, such as `validate_payment` in a language that uses snake case.
-
-## Testing
-
-No test framework or coverage threshold has been established. Add tests alongside each behavior change. Follow the selected test runner’s file discovery rules and name cases after the expected outcome. For example, a payment validator might test that a missing currency code is rejected.
-
-## Commits and Pull Requests
-
-There is no commit history yet. Start with short, imperative subjects such as `Add payment validation tests`. Keep each commit focused on one change.
-
-In each pull request, explain the motivation, summarize the change, and list the checks you ran and their results. Link related issues when available. Include screenshots for visible interface changes, with sensitive data removed.
+Apply the WBS review rubric. Assign parallel contributors distinct files and reconcile shared contracts before merging. Never commit card data, credentials, local Terraform state or downloaded datasets. Treat any EKS deployment as separate from planning. Document unverified assumptions and avoid reporting target metrics as observed outcomes.

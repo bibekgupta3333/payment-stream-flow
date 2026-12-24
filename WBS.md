@@ -1,0 +1,47 @@
+# Work breakdown structure
+
+One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. Phases 2 and 3 remain unstarted. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
+
+## Phase 1 · Design and review
+
+**PR 1 · docs/python-plan**
+
+- [x] 1.1 Select the [synthetic source](docs/dataset.md), define change images and specify the expected outcome after a delete and replay.
+- [x] 1.2 Document Python architecture, data ownership, checkpoint recovery and the decision to qualify Trino against Iceberg v3.
+- [x] 1.3 Design the receipt console, asset scheduling, maintenance safety checks and EKS deployment boundaries.
+- [x] 1.4 Define acceptance evidence, review criteria and the handoff to local development.
+
+**Exit check** — Follow one payment from the dataset to the SQL reader. Verify links and consistent field names. Confirm all changes are Markdown and no infrastructure or measured SLO is claimed.
+
+## Phase 2 · Local vertical slice
+
+**PR 2 · feature/local-payments** depends on the phase 1 contracts. No AWS credentials required.
+
+| ID | Planned commit | Acceptance evidence |
+| --- | --- | --- |
+| 2.1 | Package the Python domain model and pinned replay reader | Offline fixtures pass. A reproducible run maps 100 valid rows without card fields. |
+| 2.2 | Add Docker Kafka, producer and FastAPI receipt console | Broker acknowledgement appears in the log. A timeout shows uncertainty. Mobile and desktop captures match the wireframe. |
+| 2.3 | Stream into bronze and silver with PySpark 4 | Irregular fields survive in VARIANT. Invalid records stay in bronze. A restart between commits repairs silver. |
+| 2.4 | Publish typed gold with quality gates | A failed check leaves the prior snapshot readable. Duplicate, decline, delete and stale replay yield expected totals. |
+| 2.5 | Document a repeatable local demo | A clean checkout completes one replay and restart with persistent checkpoints. Attach the commands, test results and snapshot counts. |
+
+**Exit check** — Run the [recovery drill](docs/kafka.md) twice. Compare business results, record exact dependency versions and verify no credentials or downloaded dataset entered Git.
+
+## Phase 3 · EKS control plane
+
+**PR 3 · feature/eks-control-plane** depends on phase 2. Before deployment, confirm the target sandbox, shared resources, cost limit and teardown owner. If unavailable, report cloud validation pending.
+
+| ID | Planned commit | Acceptance evidence |
+| --- | --- | --- |
+| 3.1 | Package images and Terraform for S3, Glue and IRSA | Reviewed plan excludes shared cluster destruction. Verify service account access and checkpoint isolation. |
+| 3.2 | Deploy MSK ingestion and qualify Trino | Spark and Trino agree on gold totals after correction, deletion and compaction. Capture the engine versions. |
+| 3.3 | Activate Airflow silver asset and gold quality gate | Unchanged snapshots trigger no new publication. A change during a running job is eventually consumed. |
+| 3.4 | Add maintenance DAGs and scheduling controls | Inspect orphan dry run, snapshot retention and queue allocations. Replace a Spot executor without duplicate state. |
+| 3.5 | Connect Prometheus and Grafana | Demonstrate healthy, delayed, stale and unavailable readings. Record p95, sample count, observation period and visibility lag. |
+| 3.6 | Rehearse recovery and teardown | Save redacted evidence, stop producers, remove sandbox resources and confirm remaining costs. |
+
+**Exit check** — Follow the [operations runbook](docs/operations.md). Publish measured results even if the target is missed. Reserve any claim of operating a sub-hour lakehouse for a verified run.
+
+## PR judging rubric
+
+Score each applicable category 0 for missing, 1 for partial and 2 for demonstrated. Review scope, correctness, replay safety, data protection and verification evidence. For phase 1 judge the documented scenarios and checks. For later phases require test results. Record the rationale in the PR. Merge only when each applicable category scores 2 and required repository checks pass.
