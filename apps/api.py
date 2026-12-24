@@ -1,7 +1,7 @@
 """Start with uv run uvicorn apps.api:app and visit /docs."""
 
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from confluent_kafka import KafkaException
@@ -45,7 +45,7 @@ def demo():
             amountCents=14428,
             currency="USD",
             status="SETTLED",
-            eventTime=datetime.now(timezone.utc),
+            eventTime=datetime.now(UTC),
             op="UPSERT",
         )
     )

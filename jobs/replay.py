@@ -1,7 +1,7 @@
 """Replay 100 synthetic payments. Without Kafka, print a JSON preview."""
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
@@ -20,7 +20,7 @@ def amount_cents(text: str) -> int:
 
 def main():
     from huggingface_hub import hf_hub_download
-    import pyarrow.parquet as parquet
+    from pyarrow import parquet
 
     path = hf_hub_download(
         DATASET,
@@ -42,7 +42,7 @@ def main():
                 amountCents=amount_cents(row["txn_text"] or ""),
                 currency="USD",
                 status="SETTLED" if approved else "DECLINED",
-                eventTime=datetime.now(timezone.utc),
+                eventTime=datetime.now(UTC),
                 op="UPSERT",
             )
         except ValueError:
