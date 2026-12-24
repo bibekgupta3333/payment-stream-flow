@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 2 · Monorepo scaffold
+
+- Added the FastAPI preview, shared payment model, pinned dataset reader and Docker Kafka broker.
+- Added PySpark streaming, local Iceberg tables, a quality gate and a shared SQL summary.
+- Added Airflow, EKS, Trino, Terraform and monitoring examples for later integration.
+
 ## Documentation update
 
 - Added nine Mermaid diagrams covering architecture, runtime behavior, lake tables, operations, recovery and the delivery sequence.

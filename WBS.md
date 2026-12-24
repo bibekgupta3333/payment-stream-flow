@@ -39,7 +39,12 @@ gantt
 
 **Branch · feature/local-payments** depends on the phase 1 contracts. No AWS credentials required.
 
-Start with the [file guide](docs/engineering.md). A working example for each boundary is the first milestone. Keep the acceptance checks below open until verified.
+Start with the [monorepo guide](docs/engineering.md). The scaffold is in place. The complete phase remains open.
+
+- [x] Verify the FastAPI preview, map 100 pinned synthetic rows and send demo changes to Docker Kafka.
+- [x] Run Spark against Kafka twice using the same checkpoint. Both gold summaries contained two settled payments totaling 28,856 cents.
+- [x] Test duplicate ingestion, correction, invalid input, deletion and stale replay in a temporary Iceberg warehouse.
+- [ ] Add the operator page, same-time conflict reporting and a reproducible interrupted-write drill. Verify the full phase against the table below.
 
 | ID | Planned commit | Acceptance evidence |
 | --- | --- | --- |

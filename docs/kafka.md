@@ -2,6 +2,8 @@
 
 Use one Kafka topic named `payments` locally and on Amazon MSK. A Python producer will simulate change data capture from synthetic payments. Start with a single local partition. Keep the MSK endpoint and TLS configuration outside the event payload.
 
+For the [local stream](../jobs/stream.py), use one partition and strictly increasing UTC timestamps per ID. For equal timestamps the current example takes the greatest offset within a batch and keeps the existing version across batches. Conflict reporting in the design below remains pending.
+
 ## Message contract
 
 Key every record by its nonempty payment ID. Send a full UTF-8 JSON image for each change, including deletes. A DELETE is an application event with a complete value. A null Kafka value is invalid.

@@ -1,5 +1,7 @@
 # Airflow and observability runbook
 
+The [example DAG](../dags/payments.py) accepts a manually emitted silver asset. The detector, maintenance workflows and metrics publication described below are planned.
+
 ## Asset publication
 
 ```mermaid

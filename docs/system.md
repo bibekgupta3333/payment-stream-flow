@@ -1,5 +1,9 @@
 # System behavior
 
+## Current scaffold
+
+[apps/api.py](../apps/api.py) returns JSON. GET / lists receipts, POST /demo generates a payment and POST /payments accepts a full change. Use /docs for the interactive form. Local mode records receipts without a broker. Kafka mode waits for acknowledgement. The HTML page and monitoring behavior below are planned.
+
 ## Operator requests
 
 | Request | Behavior | Failure handling |
