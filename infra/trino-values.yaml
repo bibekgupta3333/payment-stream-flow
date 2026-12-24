@@ -1,0 +1,12 @@
+image:
+  tag: "484"
+server:
+  workers: 1
+serviceAccount:
+  create: false
+  name: trino
+catalogs:
+  tpch: null
+  tpcds: null
+env:
+  - {name: AWS_REGION, value: "${AWS_REGION}"}

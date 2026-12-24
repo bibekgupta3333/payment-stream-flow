@@ -1,0 +1,26 @@
+airflowVersion: "3.1.7"
+defaultAirflowRepository: "${AIRFLOW_REPOSITORY}"
+defaultAirflowTag: "${AIRFLOW_TAG}"
+executor: KubernetesExecutor
+workers:
+  serviceAccount:
+    create: false
+    name: airflow
+redis:
+  enabled: false
+postgresql:
+  enabled: false
+data:
+  metadataSecretName: airflow-postgres
+fernetKeySecretName: airflow-fernet
+jwtSecretName: airflow-jwt
+apiSecretKeySecretName: airflow-api-key
+webserver:
+  defaultUser:
+    enabled: false
+env:
+  - {name: LAKE_MODE, value: eks}
+  - {name: AWS_REGION, value: "${AWS_REGION}"}
+  - {name: LAKE_BUCKET, value: "${LAKE_BUCKET}"}
+  - {name: SPARK_IMAGE, value: "${SPARK_IMAGE}"}
+  - {name: PUSHGATEWAY_URL, value: "http://pushgateway:9091"}

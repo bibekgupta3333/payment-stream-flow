@@ -1,28 +1,83 @@
 apiVersion: v1
 kind: ServiceAccount
-metadata:
-  namespace: payments
-  name: stream
-  annotations:
-    eks.amazonaws.com/role-arn: "${STREAM_ROLE_ARN}"
+metadata: {namespace: payments, name: stream-submit}
 ---
-apiVersion: karpenter.sh/v1
-kind: NodePool
-metadata:
-  name: payments-spot
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {namespace: payments, name: spark-submit}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps"]
+    verbs: ["create", "delete", "deletecollection", "get", "list", "watch", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {namespace: payments, name: spark-submit}
+subjects:
+  - {kind: ServiceAccount, namespace: payments, name: stream-submit}
+  - {kind: ServiceAccount, namespace: payments, name: airflow}
+  - {kind: ServiceAccount, namespace: payments, name: stream}
+  - {kind: ServiceAccount, namespace: payments, name: gold}
+  - {kind: ServiceAccount, namespace: payments, name: maintenance}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: spark-submit
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {namespace: payments, name: payments-api}
 spec:
-  limits:
-    cpu: "16"
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-api}
+  template:
+    metadata:
+      labels: {app: payments-api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: "${API_IMAGE}"
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: "${MSK_BROKERS}"}
+            - {name: KAFKA_SECURITY_PROTOCOL, value: SASL_SSL}
+            - {name: PROMETHEUS_URL, value: "http://prometheus:9090"}
+          envFrom:
+            - secretRef: {name: msk-producer}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {namespace: payments, name: payments-api}
+spec:
+  selector: {app: payments-api}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {namespace: payments, name: payments-stream}
+spec:
+  # A driver may survive the submission client. Never start two on one checkpoint.
+  backoffLimit: 0
   template:
     spec:
-      nodeClassRef:
-        group: karpenter.k8s.aws
-        kind: EC2NodeClass
-        name: default
-      requirements:
-        - key: karpenter.sh/capacity-type
-          operator: In
-          values: ["spot"]
-        - key: kubernetes.io/arch
-          operator: In
-          values: ["amd64"]
+      restartPolicy: Never
+      serviceAccountName: stream-submit
+      nodeSelector:
+        eks.amazonaws.com/capacityType: ON_DEMAND
+      containers:
+        - name: submit
+          image: "${SPARK_IMAGE}"
+          command: ["/opt/payments/infra/submit.sh", "stream"]
+          env:
+            - {name: PUSHGATEWAY_URL, value: "http://pushgateway:9091"}
+            - {name: SPARK_IMAGE, value: "${SPARK_IMAGE}"}
+            - {name: LAKE_BUCKET, value: "${LAKE_BUCKET}"}
+            - {name: AWS_REGION, value: "${AWS_REGION}"}
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: "${MSK_BROKERS}"}

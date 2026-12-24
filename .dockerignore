@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!uv.lock
+!apps/
+!shared/
+!jobs/
+!sql/
+!dags/
+!infra/
+infra/*
+!infra/submit.sh
+!infra/spark-defaults.conf
+**/__pycache__
