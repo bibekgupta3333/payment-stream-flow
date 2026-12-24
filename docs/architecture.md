@@ -28,9 +28,9 @@ All three tables share one catalog and warehouse. Spark owns data changes. Airfl
 | Concern | Laptop target | EKS target |
 | --- | --- | --- |
 | Ingress | Private FastAPI and one Docker Kafka broker | Internal FastAPI and existing MSK |
-| Storage | Mounted warehouse, local Iceberg catalog and durable checkpoint | S3 warehouse, Glue and separate S3 checkpoint |
-| Processing | Local PySpark, manually invoke gold for repeatable tests | Spark drivers scheduled on EKS, Airflow asset activation |
-| Observation | Receipts and recorded test timings | Trino reconciliation, Grafana and freshness summary |
+| Storage | Hadoop catalog with a local JDBC pointer for Trino and durable checkpoint | S3 warehouse, Glue and separate S3 checkpoint |
+| Processing | Local PySpark, manual gold or Airflow asset | Spark drivers scheduled on EKS, Airflow asset activation |
+| Observation | Receipts, Trino and optional monitoring profile | Trino reconciliation, Grafana and freshness summary |
 
 Local acceptance proves deterministic changes and restart behavior. The cloud exercise must independently qualify IRSA, asset delivery, Spot recovery and shared catalog reads. Never copy local checkpoints to EKS.
 

@@ -1,6 +1,6 @@
 # Work breakdown structure
 
-One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Cloud examples are for review only. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
+One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Control-plane code is tested locally. AWS acceptance is pending. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
 ## Delivery sequence
 
@@ -15,9 +15,9 @@ gantt
     section Design
     Contracts and review  :done, design, 2026-01-01, 1d
     section Local
-    Python and Kafka      :feed, after design, 2d
-    Spark and recovery    :lake, after feed, 2d
-    Local demo review     :demo, after lake, 1d
+    Python and Kafka      :done, feed, after design, 2d
+    Spark and recovery    :done, lake, after feed, 2d
+    Local demo review     :done, demo, after lake, 1d
     section EKS
     Platform and Trino    :infra, after demo, 2d
     Airflow and metrics   :ops, after infra, 2d
@@ -58,7 +58,15 @@ Start with the [monorepo guide](docs/engineering.md). The [desktop](docs/screens
 
 ## Phase 3 · EKS control plane
 
-**Branch · feature/eks-control-plane** depends on phase 2. Before deployment, confirm the target sandbox, shared resources, cost limit and teardown owner. If unavailable, report cloud validation pending.
+**Branch · feature/eks-control-plane** depends on phase 2.
+
+- [x] Build three local images and validate Terraform with a mock provider.
+- [x] Compare Spark and Trino results after corrections, deletes and compaction.
+- [x] Run the scheduler, verify asset-triggered gold and exercise all maintenance DAGs.
+- [x] Verify Prometheus scrapes, Grafana provisioning and console status boundaries.
+- [ ] Validate cloud access, Spot recovery, sustained freshness and teardown on AWS.
+
+See the [validation record](docs/validation.md) and [deployment checklist](infra/README.md). Before deployment, confirm the target sandbox, shared resources, cost limit and teardown owner. If unavailable, report cloud validation pending.
 
 | ID | Planned commit | Acceptance evidence |
 | --- | --- | --- |

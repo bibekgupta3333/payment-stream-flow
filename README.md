@@ -1,6 +1,6 @@
 # Paymnet Stream Flow
 
-A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). The API and Spark jobs run locally. The [EKS settings](infra/README.md), Airflow DAG and monitoring files are examples.
+A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). Run the full flow locally without AWS. For tomorrow’s deployment, start with the [EKS checklist](infra/README.md) and [local validation record](docs/validation.md).
 
 ## Try one payment
 
@@ -34,14 +34,44 @@ uv run --extra lake python -m jobs.gold
 
 Expect `delivery` to be `kafka` and the gold summary to include the settlement. Repeat the two job commands without sending another payment. The count should stay the same. Omit `RUN_ONCE` for continuous ingestion. Keep the named Kafka volume, `.local/warehouse` and `.local/checkpoints` together across restarts. Stop the server with Ctrl+C and run `docker compose stop kafka`.
 
-## More examples
+## Check the full flow locally
 
-- Preview 100 [Hugging Face payments](docs/dataset.md) with `uv run --extra replay python -m jobs.replay`. Set the same broker variable on that command to send them. Use `--run example1` to persist the same 100 images under `.local/replays` for repeat runs. Omit it for fresh IDs.
-- For the optional Spark test, set `ICEBERG_JAR` to the absolute path of the Iceberg Spark 4.0 Scala 2.13 runtime JAR version 1.10.1 and run `uv run --extra lake pytest -q`. Without it the integration test skips.
-- [Airflow 3](dags/payments.py) demonstrates an asset schedule. Emit the silver asset manually in an isolated Airflow environment with the repository on PYTHONPATH, the lake dependencies and an absolute WAREHOUSE shared with Spark.
-- [SQL](sql/check_gold.sql) compares the same totals in Spark and Trino. Trino requires the shared catalog described in [infrastructure](docs/infrastructure.md).
+From the repository root, with Docker and Java 17 available, run the commands below. Use the same working directory for Spark and Compose. The Trino container mounts the local warehouse read-only at its original absolute path.
 
-The [WBS](WBS.md) tracks remaining work including the operator UI, automatic asset detection, maintenance and measured freshness. No cloud deployment is required for these local commands.
+```sh
+uv sync --locked --all-extras
+docker compose --profile monitor --profile sql up -d --wait
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --create --if-not-exists --topic payments --partitions 1 --replication-factor 1
+.venv/bin/python -m tests.local_flow
+```
+
+This test sends a payment through FastAPI and Kafka, processes it with Spark, then queries Trino. It repeats after a decline, a delete and a stale replay. Expect settlement of 14,428 cents, then zero, then no row. To inspect gold again run `infra/check-trino.sh`. The script refreshes a temporary PostgreSQL catalog pointer. AWS uses Glue instead.
+
+To run the [dataset replay](docs/dataset.md) and see current metrics, export the following variables in the shell running the jobs and API.
+
+```sh
+export KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:9092
+export PUSHGATEWAY_URL=http://127.0.0.1:9091
+export PROMETHEUS_URL=http://127.0.0.1:9090
+export GRAFANA_URL=http://127.0.0.1:3000/d/payment-freshness
+.venv/bin/python -m jobs.replay --run demo1
+RUN_ONCE=1 .venv/bin/python -m jobs.stream
+.venv/bin/python -m jobs.gold
+.venv/bin/uvicorn apps.api:app
+```
+
+Reusing `demo1` resends the same 100 changes from `.local/replays`. Choose a fresh ID for a latency measurement. Open the [console](http://127.0.0.1:8000/) or [Grafana](http://127.0.0.1:3000/d/payment-freshness) after one 15-second scrape. The console lists receipts from this API process. CLI replay affects the lake directly.
+
+## Airflow and tests
+
+For automatic gold publication, follow the [Airflow instructions](docs/operations.md) instead of manually invoking the gold job. Keep one writer per table. To run the Spark regression tests set `ICEBERG_JAR` to the local 1.10.1 runtime downloaded by Spark.
+
+```sh
+export ICEBERG_JAR="$HOME/.ivy2.5.2/jars/org.apache.iceberg_iceberg-spark-runtime-4.0_2.13-1.10.1.jar"
+SPARK_LOCAL_IP=127.0.0.1 .venv/bin/pytest -q
+.venv/bin/ruff check apps shared jobs dags tests
+docker compose --profile monitor --profile sql stop
+```
 
 ## Read the plan
 

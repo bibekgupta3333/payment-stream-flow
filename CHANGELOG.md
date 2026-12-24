@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 3 · Control plane
+
+- Added silver asset detection, retry-safe gold publication and independent maintenance schedules.
+- Connected Pushgateway, Prometheus and Grafana. Added local Trino verification against Spark files.
+- Built API, Spark and Airflow images. Added EKS manifests, Terraform identities and Helm values.
+- Validated locally. AWS deployment, cloud recovery and sustained SLO measurement remain open.
+
 ## Phase 2 · Local delivery
 
 - Added the accessible receipt console, repeatable replay manifests and broker authentication.

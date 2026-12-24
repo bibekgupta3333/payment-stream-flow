@@ -12,9 +12,9 @@ shared/payment.py Payment model and Kafka publisher used by API and replay
 jobs/replay.py    Convert synthetic data to payment changes
 jobs/stream.py    Read Kafka and write bronze and silver
 jobs/gold.py      Check silver and publish gold
-dags/             Airflow scheduling example
+dags/             Airflow asset and maintenance DAGs
 sql/              Trino verification query
-infra/            Example deployment and monitoring settings
+infra/            Deployment and monitoring settings
 tests/            Small offline checks
 compose.yaml      Local Kafka
 ```
@@ -32,11 +32,11 @@ Aim for roughly 90% object-oriented design and 10% functional helpers by respons
 
 Use four spaces, type annotations, PascalCase classes and snake_case functions. Define dependencies in pyproject.toml and lock reproducible versions. Keep configuration in environment variables, resolve AWS identity through IRSA and log only operational counts and correlation IDs.
 
-## Future verification
+## Verification
 
-- Format and lint with Ruff. Run mypy on typed application boundaries and pytest on `test_*.py` modules.
+- Format and lint with Ruff. Run pytest on `test_*.py` modules.
 - Unit-test malformed fields, decimal rounding rejection, same-time conflicts, late events and freshness boundaries using a fixed clock.
 - Run integration tests against disposable Kafka and a durable local Iceberg warehouse. Restart Spark between writes and reconcile all three layers.
 - Use a keyboard and narrow viewport to verify the console. Compare gold results across Spark and Trino before the EKS demonstration.
 
-The scaffold demonstrates boundaries. The WBS lists the evidence needed before each phase is complete.
+The WBS lists the evidence needed before each phase is complete.
