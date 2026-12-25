@@ -9,7 +9,8 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
-from shared.payment import Payment, Publisher
+from shared.payment import Payment
+from shared.publisher import Publisher
 
 DATASET = "stephenhib/synthetic-payment-transactions"
 REVISION = "0632c16cc1e0c9c7d549347bf8bcfdc5c52c52a3"

@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from shared.control import pending_snapshot, run_job
-from shared.payment import Publisher
+from shared.publisher import Publisher
 
 
 def test_detector_compares_identity_not_size(tmp_path, monkeypatch):
@@ -43,7 +43,7 @@ def test_broker_auth_requires_both_credentials(monkeypatch):
     with pytest.raises(KeyError):
         Publisher()
     monkeypatch.setenv("KAFKA_PASSWORD", "fixture")
-    with patch("shared.payment.Producer") as producer:
+    with patch("shared.publisher.Producer") as producer:
         Publisher()
     assert producer.call_args.args[0]["sasl.mechanism"] == "SCRAM-SHA-512"
 

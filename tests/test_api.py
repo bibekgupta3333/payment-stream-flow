@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from apps import api
 from jobs.replay import amount_cents
-from shared.payment import Publisher
+from shared.publisher import Publisher
 
 
 @pytest.fixture
