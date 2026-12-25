@@ -1,5 +1,10 @@
 # Changelog
 
+## Local tooling
+
+- Added setup, diagnostics and offline tests with a checksum-verified Iceberg runtime.
+- Pinned Python 3.11 and the Terraform AWS provider. Added a separate infrastructure check using mocks.
+
 ## Phase 3 · Control plane
 
 - Added silver asset detection, retry-safe gold publication and independent maintenance schedules.

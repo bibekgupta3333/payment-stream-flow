@@ -2,6 +2,12 @@
 
 One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Control-plane code is tested locally. AWS acceptance is pending. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
+## Tooling before deployment
+
+- [x] Pin Python and the Terraform AWS provider. Verify the Spark test runtime independently of the local Ivy cache.
+- [x] Separate offline regression tests from workstation diagnostics and mock infrastructure checks.
+- [ ] Verify AWS access and live resources during the deployment phase.
+
 ## Delivery sequence
 
 The chart uses illustrative project days starting at 001. Durations show the order of work and are not delivery commitments. Each phase ends with a PR review.

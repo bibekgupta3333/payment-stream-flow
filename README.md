@@ -1,15 +1,28 @@
 # Paymnet Stream Flow
 
-A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). Run the full flow locally without AWS. For tomorrow’s deployment, start with the [EKS checklist](infra/README.md) and [local validation record](docs/validation.md).
+A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). Run the full flow locally without AWS. For deployment preparation, start with the [EKS checklist](infra/README.md) and [local validation record](docs/validation.md).
+
+## Set up the tools
+
+Use Make, uv and Java 17. Run these commands at the repository root.
+
+```sh
+make setup       # Install locked Python dependencies and verify the Iceberg JAR
+make check       # Run Ruff and the full local test suite offline
+make doctor      # Inspect local tools, including Docker and the AWS CLI
+make check-infra # Render configuration and test Terraform with a mock provider
+```
+
+Setup needs network access on first use. It selects Python 3.11 and stores the verified Spark test runtime under `.local/jars/`. For a pre-downloaded runtime, set `ICEBERG_JAR` to its absolute path before setup. The checksum is checked in both cases.
+
+Only the last two commands need infrastructure tools. Start Docker before running the doctor. The infrastructure check may download the locked Terraform provider. Neither command queries AWS or changes a cluster. For separate Airflow tooling see the [operations guide](docs/operations.md).
 
 ## Try one payment
 
 Run from the repository root with uv and Python 3.11. Leave `KAFKA_BOOTSTRAP_SERVERS` unset for a local preview.
 
 ```sh
-uv sync --python 3.11 --locked
-uv run pytest -q
-uv run uvicorn apps.api:app
+.venv/bin/uvicorn apps.api:app
 ```
 
 Open [the operator console](http://127.0.0.1:8000/) to send and filter payments. See the [desktop](docs/screenshots/console-1280.png) and [mobile](docs/screenshots/console-390.png) views. For JSON, open [the API page](http://127.0.0.1:8000/docs) and try `POST /demo`, then `GET /`. The demo generates a settled USD payment for 14,428 cents. A local receipt stays in memory. The API retains 30 receipts and clears them on restart. Use synthetic inputs only.
@@ -64,14 +77,7 @@ Reusing `demo1` resends the same 100 changes from `.local/replays`. Choose a fre
 
 ## Airflow and tests
 
-For automatic gold publication, follow the [Airflow instructions](docs/operations.md) instead of manually invoking the gold job. Keep one writer per table. To run the Spark regression tests set `ICEBERG_JAR` to the local 1.10.1 runtime downloaded by Spark.
-
-```sh
-export ICEBERG_JAR="$HOME/.ivy2.5.2/jars/org.apache.iceberg_iceberg-spark-runtime-4.0_2.13-1.10.1.jar"
-SPARK_LOCAL_IP=127.0.0.1 .venv/bin/pytest -q
-.venv/bin/ruff check apps shared jobs dags tests
-docker compose --profile monitor --profile sql stop
-```
+For automatic gold publication, follow the [Airflow instructions](docs/operations.md) instead of manually invoking the gold job. Keep one writer per table. Stop the demo containers with `docker compose --profile monitor --profile sql stop`.
 
 ## Read the plan
 
