@@ -1,5 +1,9 @@
 # Changelog
 
+## Display name
+
+- Corrected Payment Stream Flow in the console, API title, screenshots and documentation.
+
 ## Monorepo organization
 
 - Separated the payment contract from Kafka delivery and extracted Spark setup and shared SQL rules from the stream.

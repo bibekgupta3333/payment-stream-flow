@@ -18,7 +18,7 @@ from apps.monitor import Monitor, http_url
 from shared.payment import Payment
 from shared.publisher import Publisher
 
-app = FastAPI(title="Paymnet Stream Flow")
+app = FastAPI(title="Payment Stream Flow")
 base = Path(__file__).parent
 app.mount("/static", StaticFiles(directory=base / "static"), name="static")
 templates = Jinja2Templates(directory=base / "templates")

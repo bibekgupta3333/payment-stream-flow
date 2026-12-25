@@ -1,4 +1,4 @@
-# Paymnet Stream Flow
+# Payment Stream Flow
 
 A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). Run the full flow locally without AWS. For deployment preparation, start with the [EKS checklist](infra/README.md) and [local validation record](docs/validation.md).
 

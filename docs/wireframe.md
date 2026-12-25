@@ -5,7 +5,7 @@ Python FastAPI renders a single HTML page with two independent readings. The fir
 ## Desktop
 
 ```text
-Paymnet Stream Flow                   Local demo        [Refresh]
+Payment Stream Flow                   Local demo        [Refresh]
 
 GOLD PUBLICATION                                 [Open in Grafana]
 18m 42s   p95     Within target           Last push 14:08:02 UTC
@@ -26,7 +26,7 @@ Use a dark pine band with a lime ruler above an ivory receipt. The perforated di
 ## Mobile
 
 ```text
-Paymnet Stream Flow      [Refresh]
+Payment Stream Flow      [Refresh]
 Local demo
 
 GOLD PUBLICATION

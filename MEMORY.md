@@ -1,6 +1,6 @@
 # Project memory
 
-- Display name is **Paymnet Stream Flow** as requested. Keep the GitHub slug `payment-stream-flow`.
+- Display name is **Payment Stream Flow**. Keep the GitHub slug `payment-stream-flow`.
 - Use a single Python monorepo for all workloads. Python is the primary language. Reuse Spring-style separation of responsibilities without adding a Java service.
 - Choose synthetic full-image CDC, Kafka/MSK, Spark 4, self-managed Iceberg v3 on S3, Glue, Airflow 3 and Trino. Keep FastAPI private.
 - The p95 target is under one hour for changed active versions per eligible publication. The local 100-row publication measured 20.25 seconds. Cloud acceptance remains open.

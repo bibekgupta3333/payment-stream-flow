@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paymnet Stream Flow · Operator console</title>
+  <title>{{ request.app.title }} · Operator console</title>
   <link rel="stylesheet" href="/static/console.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <h1><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
       <rect width="36" height="36" rx="9" fill="#143d37"/>
       <path d="M5 20h7l4-12 4 20 4-12h7" stroke="#d0f982" stroke-width="3" fill="none"/>
-    </svg>Paymnet Stream Flow</h1>
+    </svg>{{ request.app.title }}</h1>
     <span class="label">{{ mode }}</span>
     <a href="/?outcome={{ outcome }}">↻ Refresh</a>
   </header>
