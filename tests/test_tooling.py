@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from infra import iceberg_jar
+from scripts import iceberg_jar
 
 
 def test_runtime_install_and_offline_reuse(tmp_path, monkeypatch):

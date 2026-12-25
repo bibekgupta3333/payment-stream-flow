@@ -31,13 +31,13 @@ RUN set -eu; cd /opt/spark/jars; for path in \
 COPY jobs /opt/payments/jobs
 COPY shared /opt/payments/shared
 COPY sql /opt/payments/sql
-COPY infra/submit.sh infra/spark-defaults.conf /opt/payments/infra/
+COPY infra/spark/submit.sh infra/spark/spark-defaults.conf /opt/payments/infra/
 USER 185
 
 FROM apache/airflow:3.1.7-python3.11 AS airflow
 COPY --from=base /opt/java/openjdk /opt/java/openjdk
 COPY --from=base /opt/spark /opt/spark
 ENV JAVA_HOME=/opt/java/openjdk SPARK_HOME=/opt/spark PYTHONPATH=/opt/payments
-COPY infra/submit.sh infra/spark-defaults.conf /opt/payments/infra/
+COPY infra/spark/submit.sh infra/spark/spark-defaults.conf /opt/payments/infra/
 COPY shared /opt/payments/shared
 COPY dags /opt/airflow/dags

@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from infra import iceberg_jar
+from scripts import iceberg_jar
 
 
 @pytest.mark.skipif(

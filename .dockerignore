@@ -8,6 +8,8 @@
 !dags/
 !infra/
 infra/*
-!infra/submit.sh
-!infra/spark-defaults.conf
+!infra/spark/
+infra/spark/*
+!infra/spark/submit.sh
+!infra/spark/spark-defaults.conf
 **/__pycache__

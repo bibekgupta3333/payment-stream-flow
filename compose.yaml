@@ -62,7 +62,7 @@ services:
     profiles: [sql]
     image: trinodb/trino:484
     volumes:
-      - ./infra/trino-local.properties:/etc/trino/catalog/lake.properties:ro
+      - ./infra/trino/local.properties:/etc/trino/catalog/lake.properties:ro
       - ${PWD}/.local/warehouse:${PWD}/.local/warehouse:ro
 volumes:
   broker-data:

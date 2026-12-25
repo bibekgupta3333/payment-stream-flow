@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 def process(payment_id: str) -> str:
     for job in ("stream", "gold"):
         subprocess.run([sys.executable, "-m", f"jobs.{job}"], check=True)
-    subprocess.run(["infra/check-trino.sh"], check=True)
+    subprocess.run(["scripts/check-trino.sh"], check=True)
     query = f"SELECT settlement_cents FROM lake.payments.gold WHERE id='{payment_id}'"
     return subprocess.check_output(
         [
