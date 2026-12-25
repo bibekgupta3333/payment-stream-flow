@@ -3,7 +3,7 @@
 import argparse
 from datetime import UTC, datetime, timedelta
 
-from jobs.stream import spark_session
+from jobs.spark import spark_session
 
 
 def maintain(spark, action: str, *, delete_confirmed: bool = False):

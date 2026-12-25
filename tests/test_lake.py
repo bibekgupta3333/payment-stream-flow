@@ -17,7 +17,8 @@ def test_replay_correction_delete_and_quality_gate(
 ) -> None:
     pytest.importorskip("pyspark")
     from jobs.gold import GoldPublisher
-    from jobs.stream import PaymentStream, local_spark
+    from jobs.spark import local_spark
+    from jobs.stream import PaymentStream
 
     monkeypatch.setenv("ICEBERG_JAR", str(iceberg_jar.resolve(False)))
     monkeypatch.setenv("PUSHGATEWAY_URL", "http://gateway:9091")
@@ -141,7 +142,7 @@ def test_cluster_disallows_plaintext_and_escapes_scram(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pytest.importorskip("pyspark")
-    from jobs.stream import kafka_options
+    from jobs.spark import kafka_options
 
     monkeypatch.setenv("LAKE_MODE", "eks")
     monkeypatch.setenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT")

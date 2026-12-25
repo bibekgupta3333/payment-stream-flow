@@ -8,7 +8,8 @@ from urllib.request import Request, urlopen
 from pyspark.sql import Row, SparkSession
 from pyspark.sql.functions import lit
 
-from jobs.stream import FIELDS, VALID, spark_session
+from jobs.schema import FIELDS, VALID
+from jobs.spark import spark_session
 
 
 class GoldPublisher:
