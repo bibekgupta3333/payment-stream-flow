@@ -2,18 +2,18 @@
 
 ## Run locally
 
-Start Kafka, the monitoring profile and the Spark stream as described in the [README](../README.md). From the repository root, run `infra/local-airflow.sh setup` once. This uses the Airflow 3.1.7 release constraints, a separate Python 3.11 environment, a one-slot maintenance pool and SQLite under `.local/`. Leave the root environment installed with all extras.
+Start Kafka, the monitoring profile and the Spark stream as described in the [README](../README.md). From the repository root, run `scripts/local-airflow.sh setup` once. This uses the Airflow 3.1.7 release constraints, a separate Python 3.11 environment, a one-slot maintenance pool and SQLite under `.local/`. Leave the root environment installed with all extras.
 
 For a deterministic check after ingesting data, run these commands in order.
 
 ```sh
 export PUSHGATEWAY_URL=http://127.0.0.1:9091
-infra/local-airflow.sh dags test detect_silver
-infra/local-airflow.sh dags test publish_payments
-infra/local-airflow.sh dags test detect_silver
+scripts/local-airflow.sh dags test detect_silver
+scripts/local-airflow.sh dags test publish_payments
+scripts/local-airflow.sh dags test detect_silver
 ```
 
-The final detector should skip until silver changes again. For continuous scheduling, run `infra/local-airflow.sh standalone` on a private developer machine. Use the credentials printed locally. Enable detect_silver and publish_payments in the UI, then produce another payment. Leave scheduled cleanup paused until retention has been reviewed. Do not run manual gold jobs alongside the scheduler.
+The final detector should skip until silver changes again. For continuous scheduling, run `scripts/local-airflow.sh standalone` on a private developer machine. Use the credentials printed locally. Enable detect_silver and publish_payments in the UI, then produce another payment. Leave scheduled cleanup paused until retention has been reviewed. Do not run manual gold jobs alongside the scheduler.
 
 ## Asset publication
 

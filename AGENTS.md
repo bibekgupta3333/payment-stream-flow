@@ -2,7 +2,7 @@
 
 ## Scope and structure
 
-This repository contains a Python payment lakehouse. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) for new code. Keep HTTP endpoints under `apps/`, data processing under `jobs/`, reusable contracts under `shared/`, tests under `tests/`, Airflow definitions under `dags/` and deployment assets under `infra/`.
+This repository contains a Python payment lakehouse. Start at [README.md](README.md) and [WBS.md](WBS.md). Keep technical designs under `docs/` and number new decision records sequentially. Use [the Python layout](docs/engineering.md) for new code. Keep HTTP endpoints under `apps/`, data processing under `jobs/`, reusable contracts under `shared/`, tests under `tests/`, Airflow definitions under `dags/` and local tools under `scripts/` and deployment assets under `infra/`.
 
 ## Development and verification
 

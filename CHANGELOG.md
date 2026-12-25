@@ -1,5 +1,10 @@
 # Changelog
 
+## Monorepo organization
+
+- Separated the payment contract from Kafka delivery and extracted Spark setup and shared SQL rules from the stream.
+- Grouped deployment files by technology and moved workstation commands to scripts. Terraform now uses `infra/terraform/`.
+
 ## Local tooling
 
 - Added setup, diagnostics and offline tests with a checksum-verified Iceberg runtime.

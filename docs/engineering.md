@@ -1,30 +1,17 @@
-# Python engineering plan
+# Python engineering guide
 
 Target Python 3.11 across local development, PySpark drivers and executors. Verify support in the selected Airflow 3 and Spark 4 images before locking dependencies. Keep Airflow and Spark environments separate. Use the JVM supplied with the tested Spark distribution.
 
-## Monorepo plan
+## Monorepo layout
 
-Start with one synthetic change. Accept it locally before adding a broker. Reuse the same JSON for Spark and the same table names for SQL. Keep one file per job and introduce subpackages only when several files share a responsibility.
+Use one root `pyproject.toml` and `uv.lock`. Run commands from the repository root unless a runbook specifies a working directory.
 
-```text
-apps/api.py       FastAPI endpoints and recent receipts
-shared/payment.py Payment model and Kafka publisher used by API and replay
-jobs/replay.py    Convert synthetic data to payment changes
-jobs/stream.py    Read Kafka and write bronze and silver
-jobs/gold.py      Check silver and publish gold
-dags/             Airflow asset and maintenance DAGs
-sql/              Trino verification query
-infra/            Deployment and monitoring settings
-tests/            Small offline checks
-compose.yaml      Local Kafka
-```
-
-Use one root pyproject.toml and uv.lock. Run commands from the repository root. Keep Airflow in its own runtime. Apps and jobs may import shared code. Shared code must never import apps or jobs.
-
-1. Run the HTTP example without credentials. Check that invalid input is rejected.
-2. Start Kafka and opt into broker delivery. Confirm a receipt means the broker acknowledged the event.
-3. Run Spark with a local warehouse and a separate checkpoint. Test a correction and delete before wiring in scheduling.
-4. Read the EKS examples only after the local flow is clear. Real roles, cluster access, networking and cloud validation belong to phase 3.
+- `apps/` serves HTTP requests, reads Prometheus and renders the console. Keep templates and styles beside the API.
+- `shared/payment.py` defines the wire contract. Both the API and replay job use `shared/publisher.py` for delivery. The contract has no Kafka dependency.
+- `jobs/` contains four entry points. Run `python -m jobs.replay`, `jobs.stream`, `jobs.gold` or `jobs.maintenance` in the project environment. Keep Spark configuration in `jobs/spark.py` and common column and validation expressions in `jobs/schema.py`. Jobs should not import another job to start Spark.
+- `dags/` declares Airflow schedules. `shared/control.py` reads snapshot metadata and submits jobs. Keep Spark imports out of DAG parsing.
+- `sql/` contains the gold reconciliation query and local catalog setup. `tests/` separates pytest checks from the opt-in live flow.
+- `scripts/` holds workstation tools. `infra/` groups deployment files by technology. See the [infrastructure map](../infra/README.md).
 
 ## Coding style
 

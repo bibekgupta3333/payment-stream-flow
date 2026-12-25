@@ -2,6 +2,16 @@
 
 A small Python monorepo for following synthetic payments from an HTTP request to an Iceberg table. Start with [the file guide](docs/engineering.md). Run the full flow locally without AWS. For deployment preparation, start with the [EKS checklist](infra/README.md) and [local validation record](docs/validation.md).
 
+## Repository map
+
+| Task | Start here |
+| --- | --- |
+| Change the operator console | [FastAPI routes](apps/api.py), [templates](apps/templates/) and [CSS](apps/static/) |
+| Change the payment format or delivery | [Payment contract](shared/payment.py) and [Kafka publisher](shared/publisher.py) |
+| Follow a payment through the lake | [Replay](jobs/replay.py) → [stream](jobs/stream.py) → [gold](jobs/gold.py) → [SQL check](sql/check_gold.sql) |
+| Change scheduling or retention | [Airflow DAGs](dags/payments.py) and [maintenance](jobs/maintenance.py) |
+| Run checks or configure infrastructure | [Tests](tests/), [local scripts](scripts/) and [deployment files](infra/README.md) |
+
 ## Set up the tools
 
 Use Make, uv and Java 17. Run these commands at the repository root.
@@ -58,7 +68,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.
 .venv/bin/python -m tests.local_flow
 ```
 
-This test sends a payment through FastAPI and Kafka, processes it with Spark, then queries Trino. It repeats after a decline, a delete and a stale replay. Expect settlement of 14,428 cents, then zero, then no row. To inspect gold again run `infra/check-trino.sh`. The script refreshes a temporary PostgreSQL catalog pointer. AWS uses Glue instead.
+This test sends a payment through FastAPI and Kafka, processes it with Spark, then queries Trino. It repeats after a decline, a delete and a stale replay. Expect settlement of 14,428 cents, then zero, then no row. To inspect gold again run `scripts/check-trino.sh`. The script refreshes a temporary PostgreSQL catalog pointer. AWS uses Glue instead.
 
 To run the [dataset replay](docs/dataset.md) and see current metrics, export the following variables in the shell running the jobs and API.
 

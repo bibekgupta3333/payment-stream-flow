@@ -9,3 +9,4 @@
 - Run from the repository root with uv. Spark workers use the driver interpreter locally. Keep microbatch views in the batch session and avoid catalog caching across sessions.
 - Kafka, local Spark and Iceberg have been exercised. The scheduler triggered gold locally. Local Trino and monitoring passed. Use the constrained Airflow environment to avoid incompatible dependency versions. Conflicting same-time changes stay in bronze.
 - Run `make setup` once and `make check` for offline regressions. Use `make doctor` and `make check-infra` for local infrastructure checks. They do not verify AWS access.
+- Run local helpers from `scripts/` and Terraform from `infra/terraform/`. Docker still installs Spark submission files at `/opt/payments/infra/`.

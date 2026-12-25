@@ -2,6 +2,11 @@
 
 One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Control-plane code is tested locally. AWS acceptance is pending. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
+## Repository organization
+
+- [x] Separate shared payment delivery, Spark configuration and table rules from job entry points.
+- [x] Group deployment assets by technology. Verify Make targets, Docker entry points and Airflow discovery locally.
+
 ## Tooling before deployment
 
 - [x] Pin Python and the Terraform AWS provider. Verify the Spark test runtime independently of the local Ivy cache.
