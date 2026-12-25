@@ -5,9 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
+from infra import iceberg_jar
+
 
 @pytest.mark.skipif(
-    not os.getenv("ICEBERG_JAR"), reason="Set ICEBERG_JAR to test local Iceberg"
+    not os.getenv("ICEBERG_JAR") and not iceberg_jar.LOCAL.is_file(),
+    reason="Run make setup to install the Iceberg test runtime",
 )
 def test_replay_correction_delete_and_quality_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -16,6 +19,7 @@ def test_replay_correction_delete_and_quality_gate(
     from jobs.gold import GoldPublisher
     from jobs.stream import PaymentStream, local_spark
 
+    monkeypatch.setenv("ICEBERG_JAR", str(iceberg_jar.resolve(False)))
     monkeypatch.setenv("PUSHGATEWAY_URL", "http://gateway:9091")
     monkeypatch.delenv("LAKE_MODE", raising=False)
     with local_spark(tmp_path) as spark, patch("jobs.stream.urlopen") as stream_push:
