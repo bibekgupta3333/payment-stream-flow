@@ -15,7 +15,12 @@ lake = ["pyspark==4.0.1"]
 replay = ["pyarrow>=18", "huggingface-hub>=0.30"]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx2>=2,<3", "ruff>=0.11"]
+dev = [
+    "pytest>=8",
+    "httpx2>=2,<3",
+    "ruff>=0.11",
+    "pyyaml>=6,<7",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

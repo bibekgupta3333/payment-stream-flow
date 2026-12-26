@@ -4,7 +4,7 @@ SOURCES := apps shared jobs dags tests scripts/iceberg_jar.py
 export SPARK_LOCAL_IP := 127.0.0.1
 export CHECKPOINT_DISABLE := 1
 
-.PHONY: setup doctor check check-infra
+.PHONY: setup doctor check check-helm check-upstream check-infra
 
 setup:
 	uv sync --locked --all-extras
@@ -22,11 +22,22 @@ check:
 	.venv/bin/ruff format --check $(SOURCES)
 	@jar=$$($(PYTHON) scripts/iceberg_jar.py) && ICEBERG_JAR="$$jar" $(PYTHON) -m pytest -q
 
-check-infra:
+check-helm:
+	helm lint --strict -n payments infra/charts/payments infra/charts/stream \
+		--set image=example.invalid/demo:test --set brokers=example:9096 \
+		--set region=us-east-1 --set bucket=example-bucket
+	helm lint --strict -n payments infra/charts/monitoring infra/addons/karpenter
+	$(PYTHON) -m pytest -q tests/test_charts.py
+
+check-upstream:
+	scripts/check-upstream.sh
+
+check-infra: check-helm
 	docker compose --profile monitor --profile sql config -q
-	kubectl kustomize infra/monitoring >/dev/null
 	scripts/check-submit.sh
-	terraform -chdir=infra/terraform fmt -check
-	terraform -chdir=infra/terraform init -backend=false -input=false -lockfile=readonly
-	terraform -chdir=infra/terraform validate
-	terraform -chdir=infra/terraform test
+	@set -e; for root in infra/terraform infra/addons/eks; do \
+		terraform -chdir=$$root fmt -check; \
+		terraform -chdir=$$root init -backend=false -input=false -lockfile=readonly; \
+		terraform -chdir=$$root validate; \
+		terraform -chdir=$$root test; \
+	done
