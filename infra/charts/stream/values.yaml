@@ -1,0 +1,5 @@
+# Keep one submission and one driver per checkpoint.
+image: ""
+region: ""
+bucket: ""
+brokers: ""

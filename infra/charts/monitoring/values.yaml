@@ -1,0 +1,22 @@
+grafanaSecret: grafana-admin
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {memory: 512Mi}
+
+services:
+  pushgateway:
+    image: prom/pushgateway:v1.11.1
+    port: 9091
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    port: 9090
+    mounts:
+      prometheus.yml: /etc/prometheus/prometheus.yml
+      alerts.yml: /etc/prometheus/alerts.yml
+  grafana:
+    image: grafana/grafana:11.3.0
+    port: 3000
+    mounts:
+      datasource.yml: /etc/grafana/provisioning/datasources/payments.yml
+      dashboard.yml: /etc/grafana/provisioning/dashboards/payments.yml
+      grafana.json: /var/lib/grafana/dashboards/payments.json

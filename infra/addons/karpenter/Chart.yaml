@@ -1,0 +1,5 @@
+apiVersion: v2
+name: payments-spot
+description: Dedicated Spot NodePool for Spark executors
+type: application
+version: 0.1.0

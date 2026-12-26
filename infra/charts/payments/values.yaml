@@ -1,0 +1,8 @@
+# Supply a tagged image or immutable digest and the private MSK SCRAM endpoints.
+image: ""
+brokers: ""
+producerSecret: msk-producer
+grafanaUrl: ""
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {memory: 512Mi}

@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {namespace: {{ .Release.Namespace }}, name: payments-stream}
+spec:
+  # A driver may survive the submission client. Never start two on one checkpoint.
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: stream-submit
+      nodeSelector:
+        eks.amazonaws.com/capacityType: ON_DEMAND
+      containers:
+        - name: submit
+          image: {{ required "Set image for Spark" .Values.image | quote }}
+          command: ["/opt/payments/infra/submit.sh", "stream"]
+          env:
+            - {name: PUSHGATEWAY_URL, value: "http://pushgateway:9091"}
+            - {name: SPARK_IMAGE, value: {{ required "Set image for Spark" .Values.image | quote }}}
+            - {name: LAKE_BUCKET, value: {{ required "Set bucket for Spark" .Values.bucket | quote }}}
+            - {name: AWS_REGION, value: {{ required "Set region for Spark" .Values.region | quote }}}
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: {{ required "Set brokers for Spark" .Values.brokers | quote }}}

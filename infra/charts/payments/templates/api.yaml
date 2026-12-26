@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {namespace: {{ .Release.Namespace }}, name: payments-api}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-api}
+  template:
+    metadata:
+      labels: {app: payments-api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: {{ required "Set image to the API image" .Values.image | quote }}
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: {{ required "Set brokers to MSK SCRAM endpoints" .Values.brokers | quote }}}
+            - {name: KAFKA_SECURITY_PROTOCOL, value: SASL_SSL}
+            - {name: PROMETHEUS_URL, value: "http://prometheus:9090"}
+            - {name: GRAFANA_URL, value: {{ .Values.grafanaUrl | quote }}}
+            {{- range $key := list "KAFKA_USERNAME" "KAFKA_PASSWORD" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.producerSecret | quote }}, key: {{ $key }}}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: {namespace: {{ .Release.Namespace }}, name: payments-api}
+spec:
+  selector: {app: payments-api}
+  ports: [{port: 8000, targetPort: 8000}]

@@ -1,0 +1,9 @@
+# Existing standard EKS cluster. Select only add-ons this state will own.
+cluster_name = "replace-with-sandbox-name"
+addons = {
+  metrics-server = {}
+  # Import already managed components before enabling them here.
+  # vpc-cni    = { service_account_role_arn = "REPLACE_WITH_CNI_ROLE_ARN" }
+  # coredns    = {}
+  # kube-proxy = {}
+}

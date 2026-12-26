@@ -1,0 +1,3 @@
+{{- if ne .Release.Namespace "payments" -}}
+{{- fail "Use --namespace payments to match Spark configuration and IRSA trust" -}}
+{{- end -}}

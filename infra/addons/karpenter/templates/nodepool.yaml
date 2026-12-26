@@ -4,13 +4,13 @@ metadata:
   name: payments-spot
 spec:
   limits:
-    cpu: "16"
+    cpu: {{ .Values.cpuLimit | quote }}
   template:
     spec:
       nodeClassRef:
         group: karpenter.k8s.aws
         kind: EC2NodeClass
-        name: default
+        name: {{ required "Set nodeClass" .Values.nodeClass | quote }}
       requirements:
         - key: karpenter.sh/capacity-type
           operator: In

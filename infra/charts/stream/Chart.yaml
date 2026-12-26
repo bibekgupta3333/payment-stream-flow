@@ -1,0 +1,5 @@
+apiVersion: v2
+name: payments-stream
+description: Single Spark Structured Streaming submission
+type: application
+version: 0.1.0

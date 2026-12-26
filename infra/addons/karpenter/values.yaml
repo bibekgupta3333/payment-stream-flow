@@ -1,0 +1,3 @@
+# Existing EC2NodeClass managed by the cluster operator.
+nodeClass: default
+cpuLimit: "16"

@@ -1,0 +1,55 @@
+{{- range $name, $service := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector: {app: {{ $name }}}
+  ports: [{port: {{ $service.port }}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+      {{- if $service.mounts }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: {{ $name }}
+          image: {{ $service.image | quote }}
+          readinessProbe:
+            tcpSocket: {port: {{ $service.port }}}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          {{- if eq $name "grafana" }}
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.grafanaSecret | quote }}, key: password}
+          {{- end }}
+          {{- if $service.mounts }}
+          volumeMounts:
+            {{- range $file, $path := $service.mounts }}
+            - name: config
+              mountPath: {{ $path | quote }}
+              subPath: {{ $file | quote }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: config
+          configMap: {name: payments-monitoring}
+          {{- end }}
+{{- end }}
