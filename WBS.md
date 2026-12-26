@@ -2,6 +2,12 @@
 
 One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 delivers the plan. The local phase has passed its acceptance checks. Control-plane code is tested locally. AWS acceptance is pending. Keep the demo to one topic, three tables, a single operator page and one SQL reader.
 
+## EKS release preparation
+
+- [x] Split API, stream, monitoring and Spot capacity into independently tested Helm releases.
+- [x] Verify pinned Airflow and Trino templates and mock optional EKS add-ons separately.
+- [ ] Confirm cluster ownership, compatible builds, IRSA and a single stream driver during sandbox deployment.
+
 ## Console identity
 
 - [x] Align the dashboard, API and documentation on Payment Stream Flow.

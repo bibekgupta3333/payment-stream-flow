@@ -20,12 +20,14 @@ Use Make, uv and Java 17. Run these commands at the repository root.
 make setup       # Install locked Python dependencies and verify the Iceberg JAR
 make check       # Run Ruff and the full local test suite offline
 make doctor      # Inspect local tools, including Docker and the AWS CLI
-make check-infra # Render configuration and test Terraform with a mock provider
+make check-helm  # Lint and test the four project charts
+make check-infra # Include Helm, Compose, Spark arguments and mock Terraform tests
+make check-upstream # Verify and render pinned Airflow and Trino charts
 ```
 
 Setup needs network access on first use. It selects Python 3.11 and stores the verified Spark test runtime under `.local/jars/`. For a pre-downloaded runtime, set `ICEBERG_JAR` to its absolute path before setup. The checksum is checked in both cases.
 
-Only the last two commands need infrastructure tools. Start Docker before running the doctor. The infrastructure check may download the locked Terraform provider. Neither command queries AWS or changes a cluster. For separate Airflow tooling see the [operations guide](docs/operations.md).
+See [infrastructure prerequisites](infra/README.md) for the Helm, Terraform and upstream checks. Start Docker before running the doctor. The infrastructure check may download the locked Terraform provider. The upstream check caches verified charts locally. These checks leave AWS and Kubernetes untouched. For separate Airflow tooling see the [operations guide](docs/operations.md).
 
 ## Try one payment
 

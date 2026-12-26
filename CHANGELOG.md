@@ -1,5 +1,10 @@
 # Changelog
 
+## Helm and EKS preparation
+
+- Replaced standalone manifests with four charts and centralized Airflow and Trino settings.
+- Added optional EKS add-on management, local rendering checks and a [deployment runbook](infra/README.md). AWS validation remains pending.
+
 ## Display name
 
 - Corrected Payment Stream Flow in the console, API title, screenshots and documentation.

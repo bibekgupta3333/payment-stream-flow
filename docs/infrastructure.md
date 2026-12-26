@@ -6,6 +6,7 @@ This is a proposed sandbox deployment. It assumes a shared EKS cluster, private 
 
 - [ ] Verify the AWS account, region and Kubernetes context. Identify the existing EKS OIDC provider, on-demand node group, Karpenter node class and YuniKorn scheduler. Record which resources belong to the shared cluster.
 - [ ] Build separate Docker images for FastAPI and the PySpark driver and executors. Pin Spark 4, the matching Scala and Iceberg runtime, the Kafka connector and AWS dependencies. Run tests, scan images and publish immutable digests to ECR.
+- [ ] Follow the [Helm runbook](../infra/README.md). Record add-on ownership, check builds against the cluster version and isolate shared add-on state from project teardown.
 - [ ] Use Terraform to provision a private, encrypted S3 bucket with separate warehouse and checkpoint prefixes, the Glue database `payments` and IAM roles. Protect remote state with encryption and locking. Run `terraform fmt -check`, `terraform init`, `terraform validate` and `terraform plan`. Review replacements, access scope and costs before applying.
 
 ## Separate workload identities

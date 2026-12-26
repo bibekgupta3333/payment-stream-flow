@@ -13,7 +13,7 @@ These observations describe the local sandbox. The original warehouse already he
 | Observability | Pushgateway, Prometheus and the console reported a 20.25-second p95 for one publication of 100 changed active rows. The seven-panel dashboard loaded. Promtool validated all four alert rules. |
 | UI | Checked submission and filtering with scripting disabled and tested layout widths from 160 to 1280 pixels. See [desktop](screenshots/console-1280.png) and [mobile](screenshots/console-390.png). |
 | Packaging | Built all three Docker targets on arm64. Verified API import, Airflow DAG discovery, Spark 4.0.1, connector class loading and Iceberg 1.10.1 table creation. The Trino Glue catalog started with networking disabled. |
-| Infrastructure | Terraform validation and mock IAM checks passed. Rendered Helm and Kustomize templates and exercised the Spark submission argument builder. |
+| Infrastructure | 29 pytest checks passed including six Helm cases. All four project charts passed strict lint and rendered from packaged archives. Both upstream charts rendered. Four mocked Terraform tests, Compose configuration and Spark argument checks passed. |
 
 The local Trino test refreshes a JDBC metadata pointer before each query. It reads the actual Spark files. It does not measure Glue propagation time. The single p95 sample cannot establish sustained freshness or AWS performance.
 

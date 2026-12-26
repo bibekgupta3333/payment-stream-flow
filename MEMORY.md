@@ -1,5 +1,7 @@
 # Project memory
 
+- Use the [Helm runbook](infra/README.md). Keep the stream Job separate from API upgrades. Shared EKS add-ons have independent Terraform state and default to an empty selection.
+
 - Display name is **Payment Stream Flow**. Keep the GitHub slug `payment-stream-flow`.
 - Use a single Python monorepo for all workloads. Python is the primary language. Reuse Spring-style separation of responsibilities without adding a Java service.
 - Choose synthetic full-image CDC, Kafka/MSK, Spark 4, self-managed Iceberg v3 on S3, Glue, Airflow 3 and Trino. Keep FastAPI private.
