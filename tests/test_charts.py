@@ -84,7 +84,9 @@ def test_dashboard_and_prometheus_share_the_compose_files():
 
 def test_spot_pool_matches_spark_selector():
     pool = render("addons/karpenter", nodeClass="sandbox")
-    spec = pool["NodePool", "payments-spot"]["spec"]["template"]["spec"]
+    node_pool = pool["NodePool", "payments-spot"]["spec"]
+    assert node_pool["limits"]["cpu"] == "8"
+    spec = node_pool["template"]["spec"]
     assert spec["nodeClassRef"]["name"] == "sandbox"
     assert {
         "key": "karpenter.sh/capacity-type",

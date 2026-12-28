@@ -1,5 +1,9 @@
 # Changelog
 
+## Spot capacity
+
+- Reduced the Karpenter pool default from 16 to 8 vCPUs to fit the observed Standard Spot quota in us-east-2.
+
 ## Helm and EKS preparation
 
 - Replaced standalone manifests with four charts and centralized Airflow and Trino settings.

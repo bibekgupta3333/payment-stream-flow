@@ -85,7 +85,7 @@ Restrict pod creation and DAG edits to trusted operators. Pods can select servic
 
 Use one installation per chart. The namespace and names match IRSA, Spark and service discovery. If you previously applied static manifests, inventory overlapping objects and plan a controlled migration first. Never force Helm ownership or start another driver on the same checkpoint.
 
-After provisioning the project Terraform root, verify the node class and controller namespace. Install the dedicated pool once with the cluster operator.
+After provisioning the project Terraform root, verify the node class and controller namespace. Install the dedicated pool once with the cluster operator. The pool defaults to 8 vCPUs. Check remaining regional Standard Spot capacity before installation. If only 4 vCPUs remain, append `--set-string cpuLimit=4` to the pool command. If none remain, defer the pool and Spark jobs.
 
 ```sh
 export LAKE_BUCKET="${TF_VAR_bucket_name:?}"

@@ -4,6 +4,8 @@ One PR per phase. Each numbered item is a proposed commit-sized unit. Phase 1 de
 
 ## EKS release preparation
 
+- [x] Reduce the Spark Spot pool default to 8 vCPUs and verify the rendered limit.
+
 - [x] Split API, stream, monitoring and Spot capacity into independently tested Helm releases.
 - [x] Verify pinned Airflow and Trino templates and mock optional EKS add-ons separately.
 - [ ] Confirm cluster ownership, compatible builds, IRSA and a single stream driver during sandbox deployment.

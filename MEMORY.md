@@ -1,5 +1,7 @@
 # Project memory
 
+- The Spark Spot pool defaults to 8 vCPUs based on the Ohio quota check. Reduce the limit if other workloads share the quota.
+
 - Use the [Helm runbook](infra/README.md). Keep the stream Job separate from API upgrades. Shared EKS add-ons have independent Terraform state and default to an empty selection.
 
 - Display name is **Payment Stream Flow**. Keep the GitHub slug `payment-stream-flow`.
