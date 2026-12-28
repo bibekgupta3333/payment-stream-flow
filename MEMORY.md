@@ -1,6 +1,6 @@
 # Project memory
 
-- The Spark Spot pool defaults to 8 vCPUs based on the Ohio quota check. Reduce the limit if other workloads share the quota.
+- Size the personal demo for one 2-vCPU, 8-GiB Spot node with one Spark executor per job. On-demand capacity is separate.
 
 - Use the [Helm runbook](infra/README.md). Keep the stream Job separate from API upgrades. Shared EKS add-ons have independent Terraform state and default to an empty selection.
 

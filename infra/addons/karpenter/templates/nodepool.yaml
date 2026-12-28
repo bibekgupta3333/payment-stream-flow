@@ -12,6 +12,12 @@ spec:
         kind: EC2NodeClass
         name: {{ required "Set nodeClass" .Values.nodeClass | quote }}
       requirements:
+        - key: karpenter.k8s.aws/instance-cpu
+          operator: In
+          values: ["2"]
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values: ["8192"]
         - key: karpenter.sh/capacity-type
           operator: In
           values: ["spot"]

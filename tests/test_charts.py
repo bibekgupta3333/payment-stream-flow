@@ -85,8 +85,11 @@ def test_dashboard_and_prometheus_share_the_compose_files():
 def test_spot_pool_matches_spark_selector():
     pool = render("addons/karpenter", nodeClass="sandbox")
     node_pool = pool["NodePool", "payments-spot"]["spec"]
-    assert node_pool["limits"]["cpu"] == "8"
+    assert node_pool["limits"]["cpu"] == "2"
     spec = node_pool["template"]["spec"]
+    requirements = {item["key"]: item["values"] for item in spec["requirements"]}
+    assert requirements["karpenter.k8s.aws/instance-cpu"] == ["2"]
+    assert requirements["karpenter.k8s.aws/instance-memory"] == ["8192"]
     assert spec["nodeClassRef"]["name"] == "sandbox"
     assert {
         "key": "karpenter.sh/capacity-type",
@@ -97,6 +100,15 @@ def test_spot_pool_matches_spark_selector():
         "karpenter.sh/nodepool payments-spot"
         in (ROOT / "spark/spark-defaults.conf").read_text()
     )
+
+
+def test_demo_executor_requests():
+    lines = (ROOT / "spark/spark-defaults.conf").read_text().splitlines()
+    spark = dict(line.split(maxsplit=1) for line in lines if line.startswith("spark."))
+    assert spark["spark.executor.instances"] == "1"
+    assert spark["spark.kubernetes.executor.request.cores"] == "500m"
+    assert spark["spark.executor.memory"] == "1g"
+    assert spark["spark.executor.memoryOverhead"] == "512m"
 
 
 @pytest.mark.parametrize(

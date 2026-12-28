@@ -1,5 +1,9 @@
 # Changelog
 
+## Personal demo
+
+- Reduced the Spot pool from 8 to 2 vCPUs and configured one 500m CPU executor request per Spark job.
+
 ## Spot capacity
 
 - Reduced the Karpenter pool default from 16 to 8 vCPUs to fit the observed Standard Spot quota in us-east-2.
